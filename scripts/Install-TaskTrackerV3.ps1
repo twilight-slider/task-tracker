@@ -219,8 +219,12 @@ try {
 
     if (-not $account) {
         $password = Read-Host "Password for new service account $($request.serviceAccountName)" -AsSecureString
-        $account = New-LocalUser -Name ([string]$request.serviceAccountName) -Password $password -Description 'Personal Task Tracker service'
+        $account = New-LocalUser -Name ([string]$request.serviceAccountName) -Password $password -PasswordNeverExpires -Description 'Personal Task Tracker service'
         $createdAccount = $true
+        $account = Get-LocalUser -Name ([string]$request.serviceAccountName) -ErrorAction Stop
+        if ($null -ne $account.PasswordExpires) {
+            Write-Warning "Service account '$($account.Name)' password expires at $($account.PasswordExpires). Expected a non-expiring password."
+        }
     } elseif (-not $service) {
         $password = Read-Host "Password for existing service account $($request.serviceAccountName)" -AsSecureString
     }
